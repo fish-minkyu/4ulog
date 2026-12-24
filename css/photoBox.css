@@ -1,0 +1,696 @@
+/* 네컷 사진관
+   1) 공통  2) PC  3) 모바일
+   HTML과 JS는 하나이고, 배치는 아래 미디어 쿼리에서만 달라집니다. */
+
+/* ========== 1. 공통 ========== */
+:root {
+    color-scheme: light;
+    --ink: #111;
+    --sub: #767679;
+    --line: #e4e4e7;
+    --soft: #f5f5f6;
+}
+* {
+    box-sizing: border-box;
+    min-width: 0;
+}
+[hidden] {
+    display: none !important;
+}
+body {
+    margin: 0;
+    background: #fff;
+    color: var(--ink);
+    font:
+        500 16px/1.5 "Pretendard Variable",
+        Pretendard,
+        "Apple SD Gothic Neo",
+        "Malgun Gothic",
+        sans-serif;
+    letter-spacing: -0.01em;
+    overflow-x: clip;
+}
+h1,
+h2,
+p {
+    margin: 0;
+}
+h2 {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+}
+button,
+.file {
+    font: 600 17px/1.2 inherit;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 600;
+    min-height: 56px;
+    padding: 8px 26px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--soft);
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: manipulation;
+    transition:
+        background 0.15s,
+        opacity 0.15s;
+}
+button:focus-visible,
+.file:focus-within,
+input:focus-visible {
+    outline: 3px solid #2f6fed;
+    outline-offset: 3px;
+}
+button:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+.go {
+    background: var(--ink);
+    color: #fff;
+}
+.file input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+}
+.msg {
+    background: var(--soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 15px;
+}
+section {
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+}
+.body {
+    flex: 1;
+    min-height: 0;
+}
+.steps {
+    display: flex;
+    justify-content: center;
+    gap: 34px;
+    list-style: none;
+    margin: 0;
+    padding: 22px 16px;
+    font-size: 15px;
+    color: #a1a1a6;
+}
+.steps li:first-child {
+    display: none;
+}
+.steps li[aria-current] {
+    color: var(--ink);
+    font-weight: 700;
+}
+.bar {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    padding: 18px 28px 26px;
+}
+
+/* start */
+#s-start {
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+.hero .txt {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+}
+.hero h1 {
+    font-size: clamp(44px, 5.4vw, 84px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+}
+.hero p {
+    font-size: 19px;
+    color: var(--sub);
+}
+.hero .go {
+    margin-top: 26px;
+    min-height: 72px;
+    min-width: 260px;
+    font-size: 21px;
+    border-radius: 16px;
+}
+.trio {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+.trio img {
+    display: block;
+    height: min(74vh, 660px);
+    aspect-ratio: 1/3;
+    background: #ececee;
+    box-shadow: 0 14px 40px #0000001f;
+}
+.trio img:nth-child(2) {
+    margin-top: -44px;
+}
+.trio img:nth-child(odd) {
+    margin-top: 44px;
+}
+
+/* frame */
+#frames button {
+    padding: 0;
+    min-height: 0;
+    background: none;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--sub);
+    border-radius: 6px;
+}
+#frames img,
+#bigframe,
+#optframe {
+    display: block;
+    width: auto;
+    aspect-ratio: 1/3;
+    background: #ececee;
+}
+#frames img {
+    outline: 1px solid var(--line);
+}
+#frames [aria-pressed="true"] {
+    color: var(--ink);
+    font-weight: 700;
+}
+#frames [aria-pressed="true"] img {
+    outline: 4px solid var(--ink);
+    outline-offset: 3px;
+}
+
+/* options */
+#s-opts .body {
+    overflow: auto;
+}
+.optwrap {
+    display: grid;
+    padding: 16px 24px;
+    gap: 28px;
+}
+.sets {
+    display: grid;
+    gap: 36px;
+}
+.seg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+}
+.seg button {
+    font-size: 24px;
+    min-height: 92px;
+    font-weight: 600;
+    color: var(--sub);
+}
+.seg [aria-pressed="true"] {
+    background: var(--ink);
+    color: #fff;
+}
+.file {
+    font-size: 15px;
+    min-height: 48px;
+    padding: 8px 18px;
+}
+
+/* shoot */
+.stage {
+    position: relative;
+    aspect-ratio: 52/35;
+    overflow: hidden;
+    background: var(--soft);
+    outline: 1px solid var(--line);
+}
+.stage canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+#count:not(:empty) {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    width: clamp(84px, 12vw, 150px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #111c;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: clamp(48px, 7vw, 88px);
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+}
+#shotno {
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    background: #fff;
+    border-radius: 99px;
+    padding: 6px 16px;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 2px 10px #0002;
+}
+#flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    pointer-events: none;
+}
+#flash.on {
+    animation: fl 0.45s;
+}
+@keyframes fl {
+    0% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+    }
+}
+.reel {
+    display: grid;
+    gap: 8px;
+}
+.reel div {
+    aspect-ratio: 52/35;
+    background: var(--soft);
+    display: grid;
+    place-items: center;
+    color: #a1a1a6;
+    font-size: 15px;
+    overflow: hidden;
+}
+.reel canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    outline: 1px solid var(--line);
+    outline-offset: -1px;
+}
+.ctl {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+/* pick */
+.shots {
+    display: grid;
+    gap: 14px;
+}
+.shots button {
+    padding: 0;
+    position: relative;
+    aspect-ratio: 52/35;
+    min-height: 0;
+    border-radius: 0;
+    outline: 1px solid var(--line);
+    background: #fff;
+}
+.shots canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.shots [aria-pressed="true"] {
+    outline: 4px solid var(--ink);
+}
+.shots b {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+}
+#left {
+    color: var(--sub);
+    font-weight: 500;
+    font-size: 0.75em;
+    margin-left: 6px;
+    white-space: nowrap;
+}
+#strip,
+#final {
+    display: block;
+    aspect-ratio: 1/3;
+    box-shadow: 0 14px 40px #0000001f;
+}
+.done {
+    display: flex;
+    gap: 7vw;
+    align-items: center;
+    justify-content: center;
+    overflow: auto;
+    padding: 10px 24px 30px;
+}
+.acts {
+    display: grid;
+    gap: 10px;
+    width: 340px;
+    max-width: 100%;
+}
+.acts h2 {
+    margin-bottom: 12px;
+}
+
+/* ========== 2. PC, 가로로 든 태블릿 ========== */
+@media (min-width: 761px) and (orientation: landscape),
+    (min-width: 761px) and (pointer: fine),
+    (min-width: 761px) and (pointer: none) {
+    .bar button {
+        min-width: 150px;
+    }
+    .bar .go {
+        min-width: 300px;
+    }
+
+    /* start */
+    .hero {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 9vw;
+        align-items: center;
+    }
+
+    /* frame */
+    #s-frame .body {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: center;
+        gap: 7vw;
+        align-items: center;
+        overflow: auto;
+        padding: 0 32px;
+    }
+    #bigframe {
+        height: calc(100vh - 200px);
+        box-shadow: 0 14px 40px #0000001f;
+    }
+    .side {
+        display: grid;
+        gap: 26px;
+    }
+    #frames {
+        display: grid;
+        grid-template-columns: repeat(5, auto);
+        gap: 22px 30px;
+        justify-content: start;
+        padding: 7px;
+    }
+    #frames img {
+        height: calc((100vh - 390px) / 2);
+        min-height: 130px;
+    }
+
+    /* options */
+    .optwrap {
+        grid-template-columns: auto 500px;
+        justify-content: center;
+        align-items: center;
+        gap: 7vw;
+        min-height: 100%;
+    }
+    #optframe {
+        height: calc(100vh - 200px);
+        box-shadow: 0 14px 40px #0000001f;
+    }
+
+    /* shoot */
+    .studio {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        justify-content: center;
+        align-content: center;
+        gap: 14px;
+        padding: 0 24px 20px;
+    }
+    .stage {
+        width: min(calc(100vw - 60px), calc((100vh - 270px) * 1.486));
+        margin: auto;
+    }
+    .reel {
+        grid-template-columns: repeat(8, 1fr);
+        width: min(calc(100vw - 60px), calc((100vh - 270px) * 1.486));
+        margin: auto;
+    }
+    .ctl .go {
+        min-width: 260px;
+    }
+    #flip {
+        display: none;
+    }
+
+    /* pick */
+    .choose {
+        display: grid;
+        grid-template-columns: auto auto;
+        gap: 6vw;
+        justify-content: center;
+        align-items: center;
+        padding: 0 32px;
+    }
+    .shots {
+        grid-template-columns: repeat(
+            2,
+            min(27vw, calc((100vh - 330px) / 4 * 1.486))
+        );
+        margin-top: 20px;
+        padding: 4px;
+    }
+    #strip {
+        height: calc(100vh - 200px);
+    }
+    #final {
+        height: calc(100vh - 130px);
+    }
+}
+
+/* ========== 3. 모바일, 세로로 든 태블릿 ========== */
+@media (max-width: 760.98px), (pointer: coarse) and (orientation: portrait) {
+    .steps {
+        gap: 22px;
+        padding: 16px;
+    }
+    h2 {
+        font-size: 23px;
+    }
+    .bar {
+        padding: 12px 16px 18px;
+    }
+    .bar .go {
+        flex: 1;
+    }
+    .bar button:not(.go) {
+        padding: 8px 20px;
+    }
+
+    /* start */
+    .hero {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        width: 100%;
+        padding: 0 20px 24px;
+    }
+    .trio {
+        flex: 1;
+        min-height: 0;
+        justify-content: center;
+        gap: 12px;
+        overflow: hidden;
+    }
+    .trio img {
+        height: min(50vh, 82vw);
+    }
+    .hero .txt {
+        justify-items: stretch;
+        text-align: center;
+        gap: 8px;
+    }
+    .hero h1 {
+        font-size: 44px;
+    }
+    .hero p {
+        font-size: 16px;
+    }
+    .hero .go {
+        margin-top: 20px;
+        min-height: 64px;
+    }
+
+    /* frame */
+    .preview {
+        display: none;
+    }
+    .side {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+    .side h2 {
+        text-align: center;
+    }
+    #frames {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        gap: 26px;
+        padding: 12px calc(50% - 88px);
+        scrollbar-width: none;
+    }
+    #frames button {
+        flex: none;
+        width: 176px;
+        scroll-snap-align: center;
+        font-size: 16px;
+    }
+    #frames img {
+        max-width: 100%;
+        max-height: calc(100% - 38px);
+        height: auto;
+        width: auto;
+    }
+
+    /* options */
+    #optframe {
+        display: none;
+    }
+
+    /* shoot */
+    .studio {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-bottom: 18px;
+        overflow: auto;
+    }
+    .stage {
+        flex: none;
+        width: 100%;
+        outline: 0;
+    }
+    #count:not(:empty) {
+        right: 12px;
+        top: 12px;
+    }
+    #shotno {
+        left: 12px;
+        top: 12px;
+    }
+    .reel {
+        grid-template-columns: repeat(4, 1fr);
+        padding: 0 16px;
+    }
+    .ctl {
+        margin-top: auto;
+        padding: 0 16px;
+    }
+    .ctl .go {
+        flex: 1 0 100%;
+        min-height: 68px;
+        font-size: 20px;
+    }
+    .ctl button:not(.go) {
+        flex: 1;
+        font-size: 15px;
+        padding: 8px;
+    }
+
+    /* pick */
+    .choose {
+        display: grid;
+        grid-template-columns: 1fr 27%;
+        gap: 16px;
+        padding: 6px 16px;
+        overflow: auto;
+        align-items: start;
+    }
+    .grid h2 {
+        font-size: 20px;
+    }
+    .shots {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 4px;
+    }
+    .shots b {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
+        right: 5px;
+        top: 5px;
+    }
+    #strip {
+        width: 100%;
+    }
+    .done {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 20px;
+        padding-bottom: 20px;
+    }
+    #final {
+        height: min(48vh, 440px);
+        flex: none;
+    }
+    .acts {
+        width: 100%;
+    }
+    .acts h2 {
+        text-align: center;
+        margin: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
