@@ -6,7 +6,7 @@
         <title>네컷 사진관</title>
         <meta
             name="claude:search"
-            content="A Korean four-cut photo booth in five steps: start screen, choose one of ten frames, set a 3, 6 or 10 second timer, take eight photos, pick four and save the strip. One responsive page for desktop and phone. Life-four-cut style photo strip maker."
+            content="A Korean four-cut photo booth in five steps: start screen, pick a character tab and one of its frames, set a 3, 6 or 10 second timer, take eight photos, pick four and save the strip. One responsive page for desktop and phone. Life-four-cut style photo strip maker."
         />
         <link
             rel="stylesheet"
@@ -32,7 +32,8 @@
                 <div class="preview"><img id="bigframe" alt="" /></div>
                 <div class="side">
                     <h2>프레임을 선택해 주세요</h2>
-                    <div id="frames"></div>
+                    <div id="tabs" role="tablist" aria-label="캐릭터"></div>
+                    <div id="frames" role="tabpanel"></div>
                 </div>
             </div>
             <div class="bar">

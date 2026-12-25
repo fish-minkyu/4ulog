@@ -171,6 +171,26 @@ section {
 }
 
 /* frame */
+#tabs {
+    display: flex;
+    gap: 26px;
+    border-bottom: 1px solid var(--line);
+}
+#tabs button {
+    min-height: 48px;
+    padding: 0 4px;
+    background: none;
+    border-radius: 0;
+    font-size: 18px;
+    color: var(--sub);
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+}
+#tabs [aria-selected="true"] {
+    color: var(--ink);
+    font-weight: 700;
+    border-bottom-color: var(--ink);
+}
 #frames button {
     padding: 0;
     min-height: 0;
@@ -425,18 +445,21 @@ section {
     }
     .side {
         display: grid;
-        gap: 26px;
+        gap: 18px;
     }
     #frames {
         display: grid;
         grid-template-columns: repeat(5, auto);
-        gap: 22px 30px;
+        gap: 20px 30px;
         justify-content: start;
+        align-content: start;
         padding: 7px;
+        min-width: 560px;
+        min-height: calc(100vh - 340px);
     }
     #frames img {
-        height: calc((100vh - 390px) / 2);
-        min-height: 130px;
+        height: calc((100vh - 450px) / 2);
+        min-height: 120px;
     }
 
     /* options */
@@ -568,6 +591,13 @@ section {
     }
     .side h2 {
         text-align: center;
+    }
+    #tabs {
+        margin: 4px 16px 0;
+        gap: 0;
+    }
+    #tabs button {
+        flex: 1;
     }
     #frames {
         flex: 1;
